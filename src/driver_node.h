@@ -26,6 +26,9 @@
 #define LIVOX_DRIVER_NODE_H
 
 #include "include/ros_headers.h"
+#ifdef BUILDING_ROS2
+#include <std_msgs/msg/string.hpp>
+#endif
 
 namespace livox_ros {
 
@@ -65,6 +68,7 @@ class DriverNode final : public rclcpp::Node {
   void PointCloudDataPollThread();
   void ImuDataPollThread();
 
+  rclcpp::Publisher<std_msgs::msg::String>::SharedPtr status_pub_;  // livox/status
   std::unique_ptr<Lddc> lddc_ptr_;
   std::shared_ptr<std::thread> pointclouddata_poll_thread_;
   std::shared_ptr<std::thread> imudata_poll_thread_;

@@ -172,6 +172,17 @@ DriverNode::DriverNode(const rclcpp::NodeOptions & node_options)
     LdsLidar *read_lidar = LdsLidar::GetInstance(publish_freq);
     lddc_ptr_->RegisterLds(static_cast<Lds *>(read_lidar));
 
+    /** The LiDAR's own status message, passed on unchanged as JSON */
+    status_pub_ = this->create_publisher<std_msgs::msg::String>("livox/status", rclcpp::QoS(10));
+    std::weak_ptr<rclcpp::Publisher<std_msgs::msg::String>> status_pub = status_pub_;
+    read_lidar->SetStatusHandler([status_pub](const char *info) {
+      if (auto publisher = status_pub.lock()) {
+        std_msgs::msg::String msg;
+        msg.data = info;
+        publisher->publish(msg);
+      }
+    });
+
     if ((read_lidar->InitLdsLidar(user_config_path))) {
       DRIVER_INFO(*this, "Init lds lidar success!");
     } else {

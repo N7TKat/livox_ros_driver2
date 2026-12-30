@@ -60,6 +60,13 @@ LdsLidar *g_lds_ldiar = nullptr;
 
 /** Global function for common use -------------------------------------------*/
 
+/** The LiDAR's status message (state, temperature, fault codes, versions) */
+static void LidarStatusCallback(const uint32_t, const uint8_t, const char *info, void *client_data) {
+  if (client_data != nullptr && info != nullptr) {
+    static_cast<LdsLidar *>(client_data)->OnStatus(info);
+  }
+}
+
 /** Lds lidar function -------------------------------------------------------*/
 LdsLidar::LdsLidar(double publish_freq)
     : Lds(publish_freq, kSourceRawLidar), 
@@ -180,6 +187,7 @@ bool LdsLidar::InitLivoxLidar() {
   }
 
   SetLivoxLidarInfoChangeCallback(LivoxLidarCallback::LidarInfoChangeCallback, g_lds_ldiar);
+  SetLivoxLidarInfoCallback(LidarStatusCallback, g_lds_ldiar);
   return true;
 }
 

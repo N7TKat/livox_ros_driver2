@@ -27,6 +27,7 @@
 #ifndef LIVOX_ROS_DRIVER_LDS_LIDAR_H_
 #define LIVOX_ROS_DRIVER_LDS_LIDAR_H_
 
+#include <functional>
 #include <memory>
 #include <mutex>
 #include <vector>
@@ -52,11 +53,18 @@ class LdsLidar final : public Lds {
   bool Start();
 
   int DeInitLdsLidar(void);
+
+  // The LiDAR's own status message, as the SDK's JSON, each time the LiDAR sends one.
+  // Set before InitLdsLidar(); the handler runs on an SDK thread.
+  void SetStatusHandler(std::function<void(const char *)> handler) { status_handler_ = std::move(handler); }
+  void OnStatus(const char *info) const { if (status_handler_) status_handler_(info); }
  private:
   LdsLidar(double publish_freq);
   LdsLidar(const LdsLidar &) = delete;
   ~LdsLidar();
   LdsLidar &operator=(const LdsLidar &) = delete;
+
+  std::function<void(const char *)> status_handler_;
 
   bool ParseSummaryConfig();
 
